@@ -5,8 +5,8 @@ import path from 'path';
 import {defineConfig} from 'vite';
 
 export default defineConfig(() => {
-base: '/Dalat/',
-    return {
+  return {
+    base: '/Dalat/',
     plugins: [
       react(),
       tailwindcss(),
