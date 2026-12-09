@@ -17,7 +17,7 @@ import {
 } from 'lucide-react';
 import { VIETNAM_BANKS } from '../constants';
 import { QrAccount, TripSettings } from '../types';
-import { compressImageFile, createId, formatVND } from '../utils/calculations';
+import { compressImageFile, createId, formatVND, resolveQrImageUrl } from '../utils/calculations';
 import { QrCodeDisplay } from './QrCodeDisplay';
 
 interface QrViewProps {
@@ -841,7 +841,7 @@ function QrAccountForm({ initial, onCancel, onSave }: QrAccountFormProps) {
           </label>
           {customImage && (
             <img
-              src={customImage}
+              src={resolveQrImageUrl(customImage)}
               alt="Xem trước mã QR"
               className="w-36 h-36 object-contain rounded-xl border border-slate-200 bg-white p-1.5"
             />

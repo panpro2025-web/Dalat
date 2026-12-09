@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import QRCode from 'qrcode';
 import { QrAccount } from '../types';
-import { buildVietQrUrl, formatVND } from '../utils/calculations';
+import { buildVietQrUrl, formatVND, resolveQrImageUrl } from '../utils/calculations';
 
 interface QrCodeDisplayProps {
   account: QrAccount;
@@ -16,8 +16,11 @@ export function QrCodeDisplay({
   overrideNote,
   sizeClass = 'w-64 h-64 sm:w-72 sm:h-72',
 }: QrCodeDisplayProps) {
+  const [customImgFailed, setCustomImgFailed] = useState(false);
   const [vietQrFailed, setVietQrFailed] = useState(false);
   const [localQrUrl, setLocalQrUrl] = useState<string>('');
+
+  const resolvedCustomImage = resolveQrImageUrl(account.customImage);
 
   const effectiveAmount =
     overrideAmount !== undefined && overrideAmount > 0
@@ -29,7 +32,7 @@ export function QrCodeDisplay({
       : account.transferNote;
 
   const vietQrSrc =
-    account.mode === 'vietqr' && account.bankCode && account.accountNumber
+    account.bankCode && account.accountNumber
       ? buildVietQrUrl({
           bankCode: account.bankCode,
           accountNumber: account.accountNumber,
@@ -38,6 +41,10 @@ export function QrCodeDisplay({
           note: effectiveNote,
         })
       : '';
+
+  useEffect(() => {
+    setCustomImgFailed(false);
+  }, [resolvedCustomImage, account.id, account.mode]);
 
   useEffect(() => {
     setVietQrFailed(false);
@@ -82,14 +89,15 @@ export function QrCodeDisplay({
     effectiveNote,
   ]);
 
-  if (account.mode === 'upload' && account.customImage) {
+  if (account.mode === 'upload' && resolvedCustomImage && !customImgFailed) {
     const isLarge = sizeClass.includes('64') || sizeClass.includes('72');
     return (
       <div className="bg-white p-2.5 rounded-2xl border border-slate-200 inline-flex items-center justify-center shadow-sm">
         <img
-          src={account.customImage}
+          src={resolvedCustomImage}
           alt={`Mã QR ${account.label}`}
           referrerPolicy="no-referrer"
+          onError={() => setCustomImgFailed(true)}
           className={
             isLarge
               ? 'w-72 sm:w-80 max-h-[460px] object-contain rounded-xl'

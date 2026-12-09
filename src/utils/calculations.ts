@@ -6,6 +6,7 @@ import {
   TripSummary,
 } from '../types';
 import { CATEGORY_MAP, FUND_PAYER_ID, FUND_PAYER_LABEL } from '../constants';
+import defaultQrAsset from '../assets/default-qr.jpg';
 
 /** Định dạng tiền VNĐ có dấu chấm phân cách hàng nghìn (vd: 1.250.000đ) */
 export function formatVND(amount: number, showSign = false): string {
@@ -766,3 +767,32 @@ export function buildVietQrUrl(params: {
   const query = qs.toString();
   return query ? `${base}?${query}` : base;
 }
+
+const LEGACY_DEFAULT_QR_MARKER =
+  '1796643105828_1956985053124541150_g4582865272238419823_4303c94fa5bd5f0e11e3919174ba33d1_d56e56a0.jpg';
+
+/** Chuẩn hóa đường dẫn ảnh QR để luôn hiển thị đúng trên cả root domain và subpath (vd: GitHub Pages /Dalat/) */
+export function resolveQrImageUrl(url?: string): string {
+  if (!url) return '';
+  const trimmed = url.trim();
+  if (!trimmed) return '';
+  if (/^(data:|blob:|https?:|\/\/)/i.test(trimmed)) return trimmed;
+  if (trimmed.includes(LEGACY_DEFAULT_QR_MARKER) || /default-qr(-[\w-]+)?\.jpg$/i.test(trimmed)) {
+    return defaultQrAsset;
+  }
+  const cleanPath = trimmed.replace(/^\.?\//, '').replace(/^\/+/, '');
+  const base = import.meta.env.BASE_URL || './';
+  if (base === './' || base === '.') {
+    return `./${cleanPath}`;
+  }
+  const normalizedBase = base.endsWith('/') ? base : `${base}/`;
+  if (normalizedBase === '/' && typeof window !== 'undefined') {
+    try {
+      return new URL(cleanPath, window.location.href).href;
+    } catch {
+      return `./${cleanPath}`;
+    }
+  }
+  return `${normalizedBase}${cleanPath}`;
+}
+
